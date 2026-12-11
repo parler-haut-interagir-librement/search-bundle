@@ -1,8 +1,38 @@
 # Changelog
 
+[Français](CHANGELOG.fr.md)
+
 All notable changes to `phil/search-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## 0.4.0-alpha - 2026-12-11
+
+### Security
+
+- Requires Symfony UX 3.9 (`symfony/ux-twig-component`), for its hardening of the requests the components answer;
+  earlier versions are no longer accepted.
+
+### Added
+
+- `InvalidSearch::because()` takes the exception that caused the refusal, a file or a lock that failed below an
+  adapter, as its second argument.
+
+- `loupe.lock`, a node as in phil/backup-bundle: `factory`, the service id of the Symfony Lock factory the writers of a
+  Loupe index share, given to `LoupeIndex` as its third argument, and `ttl`, the seconds a lock lives at most in a store
+  whose locks expire, one hour by default, given as its fifth: processes on several hosts that write to one directory
+  name a factory whose store they share. Without a factory, the lock stays a flock file in the directory of each index.
+
+### Changed
+
+- The alias of the `main` branch is `0.4.x-dev`, the minor version these changes open, so that the packages that
+  require 0.4 install beside the main branch.
+
+- `adapter: loupe` gives `LoupeIndex` the `logger` service, when there is one, as its fourth argument: with
+  `phil/search-loupe` 0.2, an old directory that cannot be deleted is a warning in the log.
+
+- The development requirements accept `phil/outbox` 0.3, the minor version of its main branch and no earlier one, so
+  that the package installs on its own beside that package.
 
 ## 0.3.0-alpha - 2026-11-25
 

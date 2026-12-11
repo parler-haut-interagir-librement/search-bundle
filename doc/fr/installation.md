@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0e6c1283ec19f9d1cdeab282877fc4a3aa73ffd7a3d3629486eeedf9c19e97f3 -->
+<!-- phil-dev source-sha256=321ff7ba3b599d640bdedc5e5828c783e43c0ee87773f32d1d21a6a84c545b2c -->
 # Installation
 
 | Prérequis | Version | Raison |
@@ -40,6 +40,9 @@ phil_search:
         max_duration: 10.0        # the longest call, in seconds
     loupe:
         directory: '%kernel.project_dir%/var/loupe'   # a directory per index
+        lock:
+            factory: ~       # the Symfony Lock factory the writers share; null: a flock file per index
+            ttl: 3600        # seconds a lock lives at most in a store whose locks expire
     index_entities: ~        # outbox (Meilisearch, Loupe), direct (dbal) or none; null: the adapter's default
     batch: 500               # documents a rebuild sends at once
     synonyms:

@@ -34,6 +34,7 @@ use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\DependencyInjection\Reference;
@@ -73,6 +74,9 @@ final class PhilSearchBundle extends AbstractBundle
     public const string LOUPE_INDEX = LoupeIndex::class;
 
     public const string LOUPE_FACTORY = LoupeFactory::class;
+
+    /** `LoupeIndex::LOCK_TTL`, written out: the bundle does not require `phil/search-loupe`. */
+    public const float LOUPE_LOCK_TTL = 3_600.0;
 
     /** The outbox of `phil/outbox`, named by a string: the bundle neither requires nor imports the package. */
     public const string OUTBOX = 'Phil\\Outbox\\Contract\\Outbox';
@@ -140,6 +144,21 @@ final class PhilSearchBundle extends AbstractBundle
                             ->info('Where Loupe keeps its indexes, a directory each.')
                             ->defaultValue('%kernel.project_dir%/var/loupe')
                             ->cannotBeEmpty()
+                        ->end()
+                        ->arrayNode('lock')
+                            ->info('The lock the writers of an index share, so that two processes never write to one index at once.')
+                            ->addDefaultsIfNotSet()
+                            ->children()
+                                ->scalarNode('factory')
+                                    ->info('Service id of the Symfony Lock factory the writers of an index share, such as "lock.factory" for processes on several hosts; null, a flock file in the directory of each index.')
+                                    ->defaultNull()
+                                ->end()
+                                ->floatNode('ttl')
+                                    ->info('Seconds a lock lives at most in a store whose locks expire: longer than the longest copy of an index into a new directory. The flock file ignores it.')
+                                    ->defaultValue(self::LOUPE_LOCK_TTL)
+                                    ->min(1)
+                                ->end()
+                            ->end()
                         ->end()
                     ->end()
                 ->end()
@@ -214,7 +233,7 @@ final class PhilSearchBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{adapter: string, connection: string, meilisearch: array{url: ?string, key: ?string, http_client: string, timeout: float, max_duration: float}, loupe: array{directory: string}, index_entities: string, batch: int, synonyms: array{languages: list<string>, directory: ?string, store: ?string, rejected_forms: list<string>}, kit_subdirectory: ?string} $config */
+        /** @var array{adapter: string, connection: string, meilisearch: array{url: ?string, key: ?string, http_client: string, timeout: float, max_duration: float}, loupe: array{directory: string, lock: array{factory: ?string, ttl: float}}, index_entities: string, batch: int, synonyms: array{languages: list<string>, directory: ?string, store: ?string, rejected_forms: list<string>}, kit_subdirectory: ?string} $config */
         $builder->registerForAutoconfiguration(DocumentProvider::class)->addTag(self::PROVIDER_TAG);
         $builder->registerForAutoconfiguration(SynonymProvider::class)->addTag(self::SYNONYM_PROVIDER_TAG);
         $services = $container->services();
@@ -225,7 +244,13 @@ final class PhilSearchBundle extends AbstractBundle
             $services->alias(SearchIndex::class, MeilisearchIndex::class);
         } elseif ('loupe' === $config['adapter']) {
             $services->set(self::LOUPE_FACTORY, self::LOUPE_FACTORY);
-            $services->set($this->loupeIndex, $this->loupeIndex)->args([new Reference(self::LOUPE_FACTORY), $config['loupe']['directory']]);
+            $services->set($this->loupeIndex, $this->loupeIndex)->args([
+                new Reference(self::LOUPE_FACTORY),
+                $config['loupe']['directory'],
+                null === $config['loupe']['lock']['factory'] ? null : new Reference($config['loupe']['lock']['factory']),
+                new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE),
+                $config['loupe']['lock']['ttl'],
+            ]);
             $services->alias(SearchIndex::class, $this->loupeIndex);
         } else {
             $services->set(DbalSearchIndex::class)->args([$connection]);
