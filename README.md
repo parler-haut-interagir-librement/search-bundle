@@ -1,5 +1,7 @@
 # phil/search-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/search-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/search-bundle)
+
 **Full-text search over your own resources, kept up to date at each Doctrine flush.**
 
 phil/search-bundle gives a Symfony application a search. A `DocumentProvider` the application writes turns one kind of
@@ -73,7 +75,7 @@ bin/console phil:search:reindex
 
 PHP 8.5 or later with `ext-mbstring`; Doctrine DBAL 4.5 and ORM 3.7; Symfony 8.2's dependency injection and config.
 Symfony's HTTP client, for Meilisearch, `phil/search-loupe`, for Loupe, `phil/search-synonyms`, for lists of
-synonyms, Symfony UX Twig Component and the recipes of `phil/ux-kit`, for the filters, and Symfony Console are
+synonyms, Symfony UX Twig Component and the recipes of `phil/ux-kit-bundle`, for the filters, and Symfony Console are
 optional.
 
 ## Contributing

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2639fa35c1f46659c7e71d15003a2fc12b955b574e43bd6b67edf2495b8eda5f -->
+<!-- phil-dev source-sha256=dac691f83da3a9149a7174bd5919dc2b9f7f13f0f6ff05c90c9c9e032b769cbf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,32 @@
 Tous les changements notables de `phil/search-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.5.0-alpha - 2026-12-18
+
+### Sécurité
+
+- `VisibleDocuments`, qu'un fournisseur implémente : à chaque recherche, `Search::search()` lui demande lesquels des
+  documents trouvés la personne qui cherche peut encore voir, et écarte les autres de la page et de son total. Une page
+  devenue privée, ou supprimée, n'est plus montrée pendant la mise à jour de l'index.
+- Avec `index_entities: outbox`, ce qui ne doit plus être trouvé quitte l'index dès que le `flush` est validé, sans
+  attendre le relais : les documents d'une entité supprimée, et ceux d'une entité mise à jour que son fournisseur ne
+  donne plus (`Search::hiddenAt()`). Les enregistrements les retirent quand même une fois relayés ; un `flush` dans une
+  transaction encore ouverte les laisse au relais.
+
+### Ajouté
+
+- `SearchRequest::status()` : 404 pour une page de résultats dont l'adresse répète une valeur, dont les valeurs
+  choisies ne trouvent rien, ou au-delà de sa dernière page, comme Google le demande de la navigation à facettes ; 200
+  sinon.
+- `Day`, un jour dans le fuseau d'une personne : sa date du calendrier, `date()`, et les quarts d'heure en UTC qu'il
+  couvre, `quarters()`, qui trouvent les instants qu'un fournisseur indexe avec `Day::quarterOf()`.
+- `SearchResult::keeping()`, la même page avec une partie seulement de ses documents.
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`, que les suggestions
+  nomment aussi.
 
 ## 0.4.0-alpha - 2026-12-11
 

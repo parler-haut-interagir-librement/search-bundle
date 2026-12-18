@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=921a7277c75ac39acd0637728b8d23c2b8e34d86c1ffb4f2878232c54d4d9586 -->
+<!-- phil-dev source-sha256=7e4d6a0fdc3caf6d3edb6c8097a90cf9a8e5a39bd6cb4561db22242136d37ea8 -->
 # Filtres
 
 Les filtres d'une page de résultats : une case par valeur de chaque facette, avec son compte ; les valeurs choisies,
@@ -28,6 +28,18 @@ Tout le reste est écarté, pour qu'un lien copié, coupé ou forgé ouvre quand
 que la page définit elle-même — une locale, un genre — avant ceux qu'un visiteur a choisis. `without($facet, $value)`,
 `withoutFilters()` et `onPage()` donnent d'autres requêtes, et `queryString()` le lien qui y mène : `?` et les
 paramètres, ce qui conserve le chemin de la page, sans lire aucune adresse.
+
+### Introuvable
+
+`status($result)` est le code par lequel répond la page de résultats : 404 quand son adresse répète une valeur,
+`filter[genre][]=jdr&filter[genre][]=jdr`, quand les valeurs choisies ne trouvent rien, ou quand la page est au-delà de
+la dernière ; 200 sinon, y compris pour des mots qui ne trouvent rien. Les robots d'exploration laissent alors de côté
+les combinaisons vides ou en double, comme [Google le demande de la navigation à facettes](https://developers.google.com/crawling/docs/faceted-navigation).
+La page garde son message et les liens qui retirent des filtres, pour que le visiteur retrouve son chemin.
+
+```php
+return new Response($twig->render('games.html.twig', ['request' => $asked, 'result' => $result]), $asked->status($result));
+```
 
 ## Le composant
 
@@ -63,10 +75,10 @@ Le composant est dessiné avec les recettes Badge, Button, Checkbox et Field du 
 mêmes noms et les mêmes propriétés, que l'application installe avec le Toolkit de Symfony UX :
 
 ```bash
-php bin/console ux:install badge --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install checkbox --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install field --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install badge --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install checkbox --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install field --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 Les recettes portent le nom du sous-répertoire des composants du Toolkit — avec `ui`, `ui:Checkbox` —, ou celui de
