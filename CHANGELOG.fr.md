@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dac691f83da3a9149a7174bd5919dc2b9f7f13f0f6ff05c90c9c9e032b769cbf -->
+<!-- phil-dev source-sha256=a1309ec1e9761e7fb48971df748aaab1fadf7a79ed3731d381383252ab691cdb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,23 @@
 Tous les changements notables de `phil/search-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.5.1-alpha - 2026-12-22
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/outbox-bundle` 0.3, la version mineure publiée le 2026-12-18, et
+  aucune plus ancienne.
+- Les dépendances de développement prennent `phil/ux-kit-bundle` 0.10, la version mineure qui sort avec lui, et aucune
+  plus ancienne.
+- Un test tient une recherche à son nombre de requêtes, afin qu'aucune requête ne s'ajoute pour chaque ligne. Les
+  dépendances de développement prennent `phil/dev-tools`, dont `QueryBudget` les compte.
+
+### Sécurité
+
+- Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
+  `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
 
 ## 0.5.0-alpha - 2026-12-18
 

@@ -6,6 +6,22 @@ All notable changes to `phil/search-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.5.1-alpha - 2026-12-22
+
+### Changed
+
+- The development requirements take `phil/outbox-bundle` 0.3, the minor version published on 2026-12-18, and no earlier
+  one.
+- The development requirements take `phil/ux-kit-bundle` 0.10, the minor version released with it, and no earlier one.
+- A test holds a search to its number of queries, so that no query is added for each row. The development requirements
+  take `phil/dev-tools`, whose `QueryBudget` counts them.
+
+### Security
+
+- Refuses `twig/twig` before 3.32.1 when installed: the security release of Twig of 2026-12-21 fixes the advisories on
+  the earlier versions, which are no longer accepted. The advisories fixed: `CVE-2026-156287` (high), `CVE-2026-156288`,
+  `CVE-2026-156285` and `CVE-2026-156286`.
+
 ## 0.5.0-alpha - 2026-12-18
 
 ### Security

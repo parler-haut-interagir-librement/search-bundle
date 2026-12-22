@@ -32,10 +32,11 @@
     },
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",
+        "phil/dev-tools": "^0.9@alpha",
         "phil/outbox": "^0.3@dev",
-        "phil/outbox-bundle": "^0.2@dev",
+        "phil/outbox-bundle": "^0.3@dev",
         "phil/search-synonyms": "^0.1@dev",
-        "phil/ux-kit-bundle": "^0.9@dev",
+        "phil/ux-kit-bundle": "^0.10@dev",
         "php-webdriver/webdriver": "^1.16",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
@@ -57,7 +58,10 @@
         "symfony/translation": "^8.2",
         "symfony/twig-bundle": "^8.2",
         "symfony/ux-twig-component": "^3.9.1",
-        "twig/twig": "^3.31.1"
+        "twig/twig": "^3.32.1"
+    },
+    "conflict": {
+        "twig/twig": "<3.32.1"
     },
     "suggest": {
         "phil/outbox-bundle": "For index_entities: outbox, the default with Meilisearch and Loupe: each flush recorded in its transaction and indexed once relayed",
